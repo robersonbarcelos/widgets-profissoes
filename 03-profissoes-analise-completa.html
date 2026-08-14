@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise Completa de Profissões — Super Agente IA</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0a; --surface-1: #141414; --surface-0: #1a1a1a;
+    --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+    --text-primary: #ffffff; --text-secondary: rgba(255,255,255,0.7);
+    --text-muted: rgba(255,255,255,0.4); --accent: #E84000;
+  }
+  body { background: var(--bg); color: var(--text-primary); font-family: 'Inter', -apple-system, sans-serif; padding: 2rem 1rem; font-size: 13px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .sources { font-size: 11px; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5; }
+  .sources strong { color: var(--accent); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--border); background: var(--surface-1); color: var(--text-secondary); cursor: pointer; transition: all .15s; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* PROFISSÕES */
+  .prof-grid { display: flex; flex-direction: column; gap: 8px; }
+  .pcard { border: 0.5px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .pcard-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--surface-1); cursor: pointer; }
+  .pemoji { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+  .pinfo { flex: 1; min-width: 0; }
+  .pname { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .pstat-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pstat { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+  .s-orange { background: rgba(232,64,0,.15); color: #f07040; border: 0.5px solid rgba(232,64,0,.3); }
+  .s-blue { background: rgba(30,77,155,.15); color: #6fa3f8; border: 0.5px solid rgba(30,77,155,.3); }
+  .s-green { background: rgba(16,112,58,.15); color: #7acf9d; border: 0.5px solid rgba(16,112,58,.3); }
+  .s-gray { background: rgba(255,255,255,.06); color: var(--text-muted); border: 0.5px solid var(--border); }
+  .chevron { font-size: 11px; color: var(--text-muted); margin-left: 6px; flex-shrink: 0; transition: transform .15s; margin-top: 4px; }
+  .pcard.open .chevron { transform: rotate(180deg); }
+  .pbody { display: none; padding: 12px 14px; border-top: 0.5px solid var(--border); background: var(--surface-0); }
+  .pcard.open .pbody { display: block; }
+  .sec { margin-bottom: 10px; }
+  .sec-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 5px; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 6px; background: var(--surface-1); border: 0.5px solid var(--border); color: var(--text-secondary); line-height: 1.3; }
+  .agent-box { background: rgba(232,64,0,.06); border: 0.5px solid rgba(232,64,0,.2); border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; }
+  .agent-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--accent); margin-bottom: 5px; }
+  .agent-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .agent-list li { font-size: 11px; color: var(--text-secondary); padding-left: 14px; position: relative; line-height: 1.4; }
+  .agent-list li::before { content: "→"; position: absolute; left: 0; color: var(--accent); font-size: 10px; top: 1px; }
+  .angles-grid { display: flex; flex-direction: column; gap: 6px; }
+  .acard { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .atag { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); margin-bottom: 3px; }
+  .atitle { font-size: 12px; font-weight: 700; color: var(--text-primary); line-height: 1.4; margin-bottom: 3px; }
+  .aslide1 { font-size: 11px; color: var(--text-muted); line-height: 1.4; font-style: italic; }
+  .tier-sep { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; padding: 8px 0 4px; color: var(--text-muted); border-top: 0.5px solid var(--border); margin-top: 8px; }
+  .tier-sep:first-child { border-top: none; margin-top: 0; }
+
+  /* DADOS */
+  .data-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .dcard { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .dnum { font-size: 24px; font-weight: 900; color: var(--accent); margin-bottom: 2px; }
+  .dlabel { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+  .dsource { font-size: 10px; color: var(--text-muted); margin-top: 5px; font-style: italic; }
+
+  /* PRIORIDADE */
+  .prio-intro { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .prio-intro-title { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .prio-intro p { font-size: 11px; color: var(--text-secondary); line-height: 1.7; }
+  .rank-list { display: flex; flex-direction: column; gap: 4px; }
+  .rank-item { display: flex; align-items: center; gap: 10px; background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  .rank-n { font-size: 14px; font-weight: 900; width: 22px; flex-shrink: 0; }
+  .rank-info { flex: 1; min-width: 0; }
+  .rank-name { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+  .rank-why { font-size: 11px; color: var(--text-muted); line-height: 1.3; margin-top: 1px; }
+  .score { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Análise Completa de Profissões — Super Agente IA</h1>
+  <p class="subtitle">10 profissões · Dados reais de mercado · 3 ângulos de carrossel por profissão</p>
+  <div class="sources"><strong>Fontes:</strong> Thomson Reuters 2026 AI in Professional Services Report · NEWMEDIA.com (100+ AI Agent Statistics 2026) · Sprout Social State of Social Media 2026 · FGV / Unieducar Brasil 2026 · HubSpot Marketing Report 2026</div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="profissoes">Profissões</button>
+    <button class="tab" data-tab="dados">Dados de mercado</button>
+    <button class="tab" data-tab="priority">Prioridade para SA</button>
+  </div>
+
+  <div id="tab-profissoes"><div class="prof-grid" id="profgrid"></div></div>
+  <div id="tab-dados" style="display:none"><div class="data-grid" id="datagrid"></div></div>
+  <div id="tab-priority" style="display:none">
+    <div class="prio-intro">
+      <div class="prio-intro-title">Critérios de seleção — Super Agente IA</div>
+      <p>
+        ✓ Já usa IA no dia a dia (warm audience para o produto)<br>
+        ✓ Tem overhead operacional claro que um agente com identidade + memória + contexto resolve<br>
+        ✓ Toma decisão de compra sozinho (sem depender de TI ou budget corporativo)<br>
+        ✓ Tem dores específicas e mensuráveis, não genéricas<br>
+        ✗ Muito técnico para não saber construir sozinho (dev sênior, engenheiro de ML)<br>
+        ✗ Regulação que impede agentes com pacientes (médico, psicólogo em contexto clínico)
+      </p>
+    </div>
+    <div class="rank-list" id="ranklist"></div>
+  </div>
+</div>
+
+<script>
+const profs = [
+  {tier:1,emoji:"📊",name:"Gestor de Tráfego",stats:[{t:"s-orange",v:"82% usam IA diariamente"},{t:"s-blue",v:"47% do tempo: operacional"},{t:"s-green",v:"Compra solo"}],dores:["Relatório manual por cliente toda semana","Briefings repetitivos por conta","Análise de campanhas que consome horas","Comunicação fragmentada Meta / Google / cliente","Sem memória de histórico de decisões por conta"],agent:["Compila relatório de performance por cliente com dados do período","Registra decisões de otimização com contexto da campanha","Resume briefings e histórico antes de cada reunião de resultado","Prepara análise inicial de campanha antes da revisão estratégica","Mantém registro separado do contexto de cada cliente"],angles:[{tag:"Ângulo 1 — Operacional",title:"Seu relatório de segunda já está pronto na sexta.",slide:"'Você passou mais tempo fazendo relatório do que otimizando campanha essa semana?'"},{tag:"Ângulo 2 — Reposicionamento",title:"A Meta integrou IA no Ads Manager. Você vai operar ou vai estrategizar?",slide:"'Gestor de Tráfego: o mercado não vai acabar com você. Vai exigir que você suba de nível.'"},{tag:"Ângulo 3 — Múltiplos Clientes",title:"8 clientes. 1 agente. O mesmo padrão de entrega.",slide:"'Como eu gerencio 8 contas sem perder contexto entre uma e outra.'"}]},
+  {tier:1,emoji:"📱",name:"Social Media Manager",stats:[{t:"s-orange",v:"88% usam IA diariamente"},{t:"s-blue",v:"47% do tempo: operação"},{t:"s-green",v:"Decisão solo"}],dores:["Planejamento editorial semanal para múltiplos clientes","Legendas em tom diferente para cada conta","Relatórios mensais por perfil","Resposta a comentários e menções","Reuniões de alinhamento que se repetem toda semana"],agent:["Gera planejamento editorial a partir de pautas aprovadas","Rascunha legendas no tom configurado de cada cliente","Compila métricas e resume desempenho por período","Mantém contexto de voz e restrições de cada cliente separados","Prepara pautas de reunião com base no histórico da conta"],angles:[{tag:"Ângulo 1 — Volume",title:"12 clientes. 60 posts por mês. 1 pessoa.",slide:"'Você não tem problema de criatividade. Tem problema de volume.'"},{tag:"Ângulo 2 — Contexto",title:"O agente sabe o tom de cada cliente. Você não precisa briefar toda vez.",slide:"'Parei de explicar o mesmo cliente toda semana. O agente carrega o contexto.'"},{tag:"Ângulo 3 — Escala",title:"Dobrei o número de clientes sem aumentar o meu tempo.",slide:"'Não contratei ninguém. Estruturei o que o agente podia fazer.'"}]},
+  {tier:1,emoji:"💼",name:"Freelancer (design, copy, web, dev)",stats:[{t:"s-orange",v:"Economiza até 20h/sem com IA"},{t:"s-blue",v:"4 papéis em 1 pessoa"},{t:"s-green",v:"Decide e compra solo"}],dores:["Faz entrega + comercial + financeiro + suporte sozinho","Proposta que leva horas para montar por projeto","Follow-up de clientes que se perde no WhatsApp","Sem processo de onboarding de cliente estruturado","Tempo em reunião de alinhamento que poderia ser evitado"],agent:["Rascunha propostas com base em briefings padronizados","Controla prazos e faz follow-up automático com clientes","Registra histórico de cada projeto com contexto completo","Prepara onboarding padronizado de novos clientes","Resume decisões de escopo para evitar revisão excessiva"],angles:[{tag:"Ângulo 1 — Múltiplos chapéus",title:"Ontem fui designer, comercial, financeiro e suporte.",slide:"'Hoje só vou ser designer. O resto é do agente.'"},{tag:"Ângulo 2 — Receita",title:"Freelancer vende hora. Você quer vender resultado.",slide:"'160h por mês. 80h faturáveis. R$200/h. Seu teto é R$16k. O agente não tem teto.'"},{tag:"Ângulo 3 — Clientes",title:"Peguei 3 clientes a mais. Não trabalhei mais horas.",slide:"'Estruturei o que o agente podia fazer. O resto ficou comigo.'"}]},
+  {tier:1,emoji:"🎓",name:"Infoprodutor / Creator de Curso",stats:[{t:"s-orange",v:"73% dos BR usam IA no trabalho"},{t:"s-blue",v:"Dor de escala sem contratar"},{t:"s-green",v:"Decide solo"}],dores:["Suporte de alunos consome o dia todo via WhatsApp","Onboarding de alunos novos repetitivo a cada turma","Dúvidas que já foram respondidas 10 vezes na comunidade","Conteúdo de nutrição de alunos que não consegue produzir em volume","Follow-up de quem está travado no curso"],agent:["Triagem de dúvidas de alunos antes de chegar até o criador","Onboarding automático com contexto do produto e próximos passos","Suporte L1 com base no conteúdo do curso configurado","Registra feedbacks e insights da comunidade com categorização","Resume engajamento de alunos para intervenção cirúrgica"],angles:[{tag:"Ângulo 1 — Suporte",title:"Você responde aluno no WhatsApp às 23h?",slide:"'Essa pergunta foi respondida 12 vezes essa semana. O agente resolve isso.'"},{tag:"Ângulo 2 — Escala",title:"Passei de 300 para 900 alunos. Não contratei suporte.",slide:"'O agente atende o que seria interrupção. Eu apareço quando importa.'"},{tag:"Ângulo 3 — Comunidade",title:"Sua comunidade não cresce porque você não tem tempo. Não porque falta conteúdo.",slide:"'Organizei o que o agente faz pela comunidade. Liberou meu tempo pro que vende.'"}]},
+  {tier:1,emoji:"🏢",name:"Empresário / Gestor de PME",stats:[{t:"s-orange",v:"88% das orgs usam IA"},{t:"s-blue",v:"57% das PMEs: falta expertise"},{t:"s-green",v:"Decide e compra solo"}],dores:["Empresa para quando o dono para","Processos que só ele sabe executar","Contexto da operação que mora na cabeça do gestor","Onboarding de funcionário novo que leva 90 dias","Decisões que passam por ele porque ninguém tem contexto"],agent:["Registra processos e decisões com contexto completo e acessível","Prepara material de onboarding para novos colaboradores","Mantém mapa da operação atualizado sem depender do gestor","Opera nas tarefas de rotina sem supervisão constante","Documenta histórico de decisões para que a equipe consulte"],angles:[{tag:"Ângulo 1 — Dependência",title:"Sua empresa para quando você para. Isso não é empresa.",slide:"'Tira 15 dias de férias amanhã. O que para?'"},{tag:"Ângulo 2 — Onboarding",title:"Onboarding de funcionário: 90 dias. Agente no ar: 5 minutos.",slide:"'O agente chega sabendo o contexto da sua empresa desde o primeiro dia.'"},{tag:"Ângulo 3 — Memória",title:"Você explicou a estratégia 4 vezes essa semana.",slide:"'Contexto não registrado não é problema de equipe. É problema de estrutura.'"}]},
+  {tier:2,emoji:"🎯",name:"Vendedor / SDR / Comercial",stats:[{t:"s-orange",v:"31% dos times de vendas usam agentes"},{t:"s-blue",v:"18% mais rápido em leads inbound"},{t:"s-gray",v:"Decisão às vezes depende de gestor"}],dores:["Follow-up de leads que some no volume de contatos","73% das vendas acontecem após o 5° contato — quem faz?","CRM que ninguém preenche com contexto real","Prospecção manual que consome mais tempo que a venda","Proposta genérica que não converte"],agent:["Follow-up automático com contexto da conversa anterior","Resume próximos passos após cada contato e registra no CRM","Rascunha propostas personalizadas com base no perfil do lead","Registra objeções e histórico de cada prospect","Prepara script de abordagem com base no histórico de conta"],angles:[{tag:"Ângulo 1 — Follow-up",title:"Seu agente faz o follow-up. Você fecha.",slide:"'73% das vendas acontecem após o 5° contato. Quem está fazendo esses contatos?'"},{tag:"Ângulo 2 — CRM",title:"CRM que ninguém preenche não é ferramenta. É culpa.",slide:"'Seu agente registra a conversa, resume os próximos passos e atualiza o histórico.'"},{tag:"Ângulo 3 — Prospecção",title:"Você está fechando ou prospectando?",slide:"'Tempo em prospecção manual = tempo tirado de quem já levantou a mão.'"}]},
+  {tier:2,emoji:"🏠",name:"Corretor Imobiliário",stats:[{t:"s-orange",v:"+200% automação no setor 2023–24"},{t:"s-blue",v:"2026 = ano da separação"},{t:"s-green",v:"Decide solo"}],dores:["Follow-up de leads que some sem resposta no volume","Atendimento fora do horário comercial que perde lead","Descrições de imóveis repetitivas por listagem","Histórico de cada lead fragmentado entre WhatsApp e planilha","Qualificação de leads que consome tempo de visita"],agent:["Follow-up automático de leads com contexto da conversa anterior","Atendimento inicial 24h com qualificação antes de repassar","Gera descrição de imóvel a partir de características informadas","Mantém histórico completo de cada lead acessível","Filtra e prioriza leads por nível de intenção"],angles:[{tag:"Ângulo 1 — Lead Fora do Horário",title:"Seu agente atende às 23h. Você dorme.",slide:"'O lead que entrou agora não vai esperar até amanhã. Seu agente já respondeu.'"},{tag:"Ângulo 2 — Follow-up",title:"Quantos leads você perdeu porque esqueceu de fazer o follow-up?",slide:"'Seu agente lembra. Você fecha.'"},{tag:"Ângulo 3 — Volume",title:"O corretor que usa agente atende 3x mais. Com o mesmo dia.",slide:"'Não é trabalhar mais. É estruturar o que o agente pode fazer.'"}]},
+  {tier:2,emoji:"🎤",name:"Consultor / Coach",stats:[{t:"s-orange",v:"Agentes: +3x clientes simultâneos"},{t:"s-blue",v:"Histórico de cliente é dor #1"},{t:"s-green",v:"Decide solo"}],dores:["Histórico de cada cliente que vive apenas na sua cabeça","Follow-up pós-sessão que raramente acontece","Propostas que levam horas para montar por cliente","Onboarding de novos clientes sem processo padronizado","Escalar atendimento sem perder qualidade"],agent:["Registra histórico e evolução de cada cliente com contexto","Prepara resumo antes de cada sessão com base no histórico","Rascunha propostas a partir de briefing padronizado","Prepara material de onboarding personalizado por cliente","Faz follow-up pós-sessão com próximos passos definidos"],angles:[{tag:"Ângulo 1 — Memória",title:"Você se lembra do que o cliente te disse há 3 sessões?",slide:"'Seu agente lembra. Sempre. Sem anotação de rodapé.'"},{tag:"Ângulo 2 — Escala",title:"8 clientes era meu teto. Agora são 14. Não atendo mais horas.",slide:"'O agente cuida do que era operação. Eu cuido do que é transformação.'"},{tag:"Ângulo 3 — Entrega",title:"Parei de cobrar por sessão. Comecei a cobrar por resultado.",slide:"'Não é sobre hora entregue. É sobre estrutura que sustenta a entrega.'"}]},
+  {tier:2,emoji:"🧮",name:"Contador / Profissional Financeiro",stats:[{t:"s-orange",v:"22% menos tempo em relatórios"},{t:"s-blue",v:"19% dos times financeiros usam agentes"},{t:"s-gray",v:"Decisão pode depender da empresa"}],dores:["Relatórios financeiros repetitivos por cliente todo mês","Conciliação manual que consome horas de rotina","Comunicação com clientes sobre status de guias e declarações","Controle de prazos fiscais sem sistema centralizado","Onboarding de novos clientes com coleta de documentos"],agent:["Compila relatórios recorrentes por cliente com dados do período","Mantém controle de prazos fiscais por cliente com alertas","Prepara comunicados de status para clientes","Organiza documentação de entrada de novos clientes","Registra histórico de cada cliente com contexto contábil"],angles:[{tag:"Ângulo 1 — Relatórios",title:"Você ainda faz o mesmo relatório todo mês, do zero.",slide:"'22% menos tempo em relatórios financeiros com agente de IA. Sabe o que dá pra fazer com essas horas?'"},{tag:"Ângulo 2 — Prazos",title:"Nenhum prazo fiscal passa sem registro. Nenhum cliente esquecido.",slide:"'Seu agente controla o calendário fiscal de todos os seus clientes. Você só executa.'"},{tag:"Ângulo 3 — Volume",title:"Mais clientes, mesma equipe. Como estruturar a operação.",slide:"'Estrutura não é contratar. É definir o que o agente faz por cada cliente.'"}]},
+  {tier:2,emoji:"⚖️",name:"Advogado / Escritório Pequeno",stats:[{t:"s-orange",v:"19% já usam agentes (crescendo)"},{t:"s-blue",v:"Thomson Reuters: foco Legal 2026"},{t:"s-green",v:"Escritório pequeno decide solo"}],dores:["Pesquisa jurisprudencial repetitiva por caso","Comunicação com cliente sobre andamento processual","Drafts de peças que partem do zero toda vez","Controle de prazos fragmentado entre casos","Onboarding de clientes sem processo de coleta de informação"],agent:["Pesquisa jurisprudencial inicial a partir de briefing do caso","Rascunha comunicações iniciais com cliente sobre andamento","Draft de documentos a partir de estrutura aprovada","Controla prazos por caso com alertas automáticos","Organiza coleta de documentação de novos clientes"],angles:[{tag:"Ângulo 1 — Tempo",title:"Você fatura pelo seu raciocínio. Não pelo tempo que gasta digitando.",slide:"'Tempo em documento = tempo tirado de estratégia de caso.'"},{tag:"Ângulo 2 — Cliente",title:"Seu cliente não quer ligação. Quer resposta rápida.",slide:"'Seu agente responde o que é rotina. Você aparece quando é decisão.'"},{tag:"Ângulo 3 — Volume",title:"Mais casos, mesma qualidade. Como estruturar sem contratar.",slide:"'Escritório de 1 pessoa com capacidade de atendimento de 3. Isso é estrutura.'"}]},
+];
+
+const stats = [
+  {n:"40%",l:"dos profissionais de serviços profissionais já usam GenAI (era 22% no ano anterior)",s:"Thomson Reuters 2026"},
+  {n:"15%",l:"usam IA agêntica hoje. Outros 53% estão planejando ou considerando",s:"Thomson Reuters 2026"},
+  {n:"77%",l:"esperam que IA agêntica seja central no workflow até 2030",s:"Thomson Reuters 2026"},
+  {n:"73%",l:"dos profissionais brasileiros usam alguma solução de IA generativa no trabalho",s:"Unieducar / FGV 2026"},
+  {n:"38%",l:"das empresas médias e grandes usam pelo menos 1 agente de IA nas operações diárias",s:"NEWMEDIA.com 2026"},
+  {n:"46%",l:"de crescimento YoY na adoção de agentes de IA em empresas entre 2025 e 2026",s:"NEWMEDIA.com 2026"},
+  {n:"36%",l:"dos times de suporte usam agentes de IA para atendimento de 1ª linha",s:"NEWMEDIA.com 2026"},
+  {n:"31%",l:"dos times de vendas usam agentes para rascunhar outreach, follow-ups e resumos",s:"NEWMEDIA.com 2026"},
+  {n:"28%",l:"dos departamentos de marketing usam agentes para pesquisa de campanha e conteúdo",s:"NEWMEDIA.com 2026"},
+  {n:"24%",l:"dos times de RH usam agentes para triagem, agendamento e suporte interno",s:"NEWMEDIA.com 2026"},
+  {n:"19%",l:"dos times jurídicos usam agentes para resumo de documentos e revisão de contratos",s:"NEWMEDIA.com 2026"},
+  {n:"22%",l:"menos tempo em relatórios de rotina em times de finanças que usam agentes de IA",s:"NEWMEDIA.com 2026"},
+  {n:"6–8h",l:"por semana economizadas por funcionários que usam agentes de IA em tarefas de coordenação",s:"NEWMEDIA.com 2026"},
+  {n:"40%",l:"de redução no trabalho de follow-up e resumo de reuniões com uso de agentes",s:"NEWMEDIA.com 2026"},
+  {n:"34%",l:"de redução no tempo de coordenação de entrevistas em times de RH com agentes de IA",s:"NEWMEDIA.com 2026"},
+  {n:"88%",l:"dos profissionais de marketing digital usam IA diariamente",s:"HubSpot 2026"},
+  {n:"82%",l:"dos profissionais de social media usam IA diariamente na rotina de trabalho",s:"Sprout Social 2026"},
+  {n:"47%",l:"do tempo dos social media managers é gasto em tarefas operacionais automatizáveis",s:"Sprout Social 2026"},
+];
+
+const rankData = [
+  {rank:1,name:"Gestor de Tráfego",why:"Dor operacional máxima. Já usa IA mas sem estrutura. Compra solo.",score:98,color:"#e84000"},
+  {rank:2,name:"Social Media Manager",why:"88% usam IA diariamente. 47% do tempo em operação automatizável.",score:95,color:"#e84000"},
+  {rank:3,name:"Freelancer (design/copy/web)",why:"Múltiplos papéis numa pessoa. Dor de estrutura clássica do produto.",score:93,color:"#e84000"},
+  {rank:4,name:"Infoprodutor / Creator",why:"Escalar sem contratar é a dor exata. Suporte de alunos e comunidade.",score:91,color:"#e84000"},
+  {rank:5,name:"Empresário / Gestor PME",why:"88% das orgs já usam IA. Dor de processos e onboarding universal.",score:89,color:"#e84000"},
+  {rank:6,name:"Vendedor / SDR / Comercial",why:"31% dos times de vendas já usam agentes. Follow-up é dor número 1.",score:82,color:"#c9a020"},
+  {rank:7,name:"Corretor Imobiliário",why:"+200% automação no setor. Lead follow-up e atendimento 24h.",score:79,color:"#c9a020"},
+  {rank:8,name:"Consultor / Coach",why:"Dor de memória de clientes e escala de atendimento. Compra solo.",score:77,color:"#c9a020"},
+  {rank:9,name:"Contador / Financeiro",why:"22% menos tempo em relatórios. Dor real mas decisão depende da empresa.",score:71,color:"rgba(255,255,255,.4)"},
+  {rank:10,name:"Advogado / Escritório Pequeno",why:"19% adoção atual mas crescendo. Dor de documentos e pesquisa clara.",score:65,color:"rgba(255,255,255,.4)"},
+];
+
+function renderProfs(){
+  const g = document.getElementById('profgrid');
+  let html = '', curTier = null;
+  profs.forEach(p=>{
+    if(p.tier !== curTier){
+      curTier = p.tier;
+      const c = curTier===1?'#e84000':'#c9a020';
+      html += `<div class="tier-sep" style="color:${c}">${curTier===1?'Tier 1 — Máxima prioridade':'Tier 2 — Alta prioridade'}</div>`;
+    }
+    html += `<div class="pcard">
+      <div class="pcard-head">
+        <span class="pemoji">${p.emoji}</span>
+        <div class="pinfo">
+          <div class="pname">${p.name}</div>
+          <div class="pstat-row">${p.stats.map(s=>`<span class="pstat ${s.t}">${s.v}</span>`).join('')}</div>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="pbody">
+        <div class="sec"><div class="sec-title">Dores principais</div><div class="tag-row">${p.dores.map(d=>`<span class="tag">${d}</span>`).join('')}</div></div>
+        <div class="agent-box"><div class="agent-title">O que o agente faz por eles</div><ul class="agent-list">${p.agent.map(a=>`<li>${a}</li>`).join('')}</ul></div>
+        <div class="sec"><div class="sec-title">3 ângulos de carrossel</div><div class="angles-grid">${p.angles.map(a=>`<div class="acard"><div class="atag">${a.tag}</div><div class="atitle">${a.title}</div><div class="aslide1">Slide 1: ${a.slide}</div></div>`).join('')}</div></div>
+      </div>
+    </div>`;
+  });
+  g.innerHTML = html;
+  g.querySelectorAll('.pcard-head').forEach(h=>h.addEventListener('click',()=>h.closest('.pcard').classList.toggle('open')));
+}
+
+function renderData(){
+  document.getElementById('datagrid').innerHTML = stats.map(s=>`
+    <div class="dcard"><div class="dnum">${s.n}</div><div class="dlabel">${s.l}</div><div class="dsource">${s.s}</div></div>`).join('');
+}
+
+function renderRank(){
+  document.getElementById('ranklist').innerHTML = rankData.map(r=>{
+    const bg = r.score>=90?'rgba(232,64,0,.1)':r.score>=75?'rgba(201,160,32,.1)':'rgba(255,255,255,.04)';
+    const border = r.score>=90?'0.5px solid rgba(232,64,0,.25)':r.score>=75?'0.5px solid rgba(201,160,32,.25)':'0.5px solid rgba(255,255,255,.08)';
+    return `<div class="rank-item">
+      <div class="rank-n" style="color:${r.color}">${r.rank}</div>
+      <div class="rank-info"><div class="rank-name">${r.name}</div><div class="rank-why">${r.why}</div></div>
+      <div class="score" style="background:${bg};color:${r.color};border:${border}">${r.score}</div>
+    </div>`;
+  }).join('');
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    ['profissoes','dados','priority'].forEach(id=>document.getElementById('tab-'+id).style.display='none');
+    document.getElementById('tab-'+tab.dataset.tab).style.display='block';
+  });
+});
+
+renderProfs();
+renderData();
+renderRank();
+</script>
+</body>
+</html>

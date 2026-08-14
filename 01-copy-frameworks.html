@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformações de Copy — Super Agente IA</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0a; --surface-1: #141414; --surface-0: #1a1a1a;
+    --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+    --text-primary: #ffffff; --text-secondary: rgba(255,255,255,0.7);
+    --text-muted: rgba(255,255,255,0.4); --accent: #E84000;
+  }
+  body { background: var(--bg); color: var(--text-primary); font-family: 'Inter', -apple-system, sans-serif; padding: 2rem 1rem; }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 1.25rem; }
+  .sel-btn { font-size: 11px; font-weight: 500; padding: 8px 10px; border-radius: 8px; border: 0.5px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary); cursor: pointer; text-align: left; line-height: 1.3; transition: all .15s; }
+  .sel-btn:hover { background: var(--surface-0); }
+  .sel-btn.active { background: var(--surface-0); border-color: rgba(232,64,0,.5); color: var(--text-primary); }
+  .sel-tag { display: block; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 3px; color: var(--accent); }
+  .original { background: var(--surface-0); border: 0.5px solid var(--border-strong); border-radius: 10px; padding: 12px 14px; margin-bottom: 1rem; }
+  .original-label { font-size: 9px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .original-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; white-space: pre-line; font-style: italic; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+  .card { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .copy-text { font-size: 13px; color: var(--text-primary); line-height: 1.6; white-space: pre-line; font-weight: 500; }
+  .ftag { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 10px; align-self: flex-start; }
+  .t1 { background: rgba(30,77,155,.2); color: #6fa3f8; border: 0.5px solid rgba(30,77,155,.4); }
+  .t2 { background: rgba(180,80,0,.2); color: #f4a86a; border: 0.5px solid rgba(180,80,0,.4); }
+  .t3 { background: rgba(100,50,180,.2); color: #b89af0; border: 0.5px solid rgba(100,50,180,.4); }
+  .t4 { background: rgba(16,112,58,.2); color: #7acf9d; border: 0.5px solid rgba(16,112,58,.4); }
+  .t5 { background: rgba(160,24,106,.2); color: #f08ac0; border: 0.5px solid rgba(160,24,106,.4); }
+  .t6 { background: rgba(160,100,0,.2); color: #e8c460; border: 0.5px solid rgba(160,100,0,.4); }
+  .t7 { background: rgba(255,255,255,.06); color: var(--text-secondary); border: 0.5px solid var(--border); }
+  .t8 { background: rgba(160,24,24,.2); color: #f0a0a0; border: 0.5px solid rgba(160,24,24,.4); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Transformações de Copy — Super Agente IA</h1>
+  <p class="subtitle">8 copies × 6 frameworks · Clique em cada copy para ver as variações</p>
+  <div class="selector" id="sel"></div>
+  <div id="original-box" class="original" style="display:none">
+    <div class="original-label">Copy original</div>
+    <div class="original-text" id="original-text"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const copies = [
+{id:0,label:"Freelancer: múltiplas funções",seg:"Freelancer",original:"Ontem eu fui designer, comercial, financeiro e suporte.\nHoje vou ser só designer.",vars:[
+  {f:"Manifesto",tc:"t1",c:"Hoje só design.\nAmanhã só design.\nToda semana só design.\n\nO resto é do agente."},
+  {f:"A vs B",tc:"t2",c:"SEM AGENTE          COM AGENTE\nDesigner            Designer\n+ Comercial         Designer\n+ Financeiro        Designer\n+ Suporte           Designer\n+ Cansaço"},
+  {f:"Diagnóstico",tc:"t3",c:"Se você faz proposta,\ncontrato, follow-up\ne suporte além de entregar:\n\nNão tem problema de tempo.\nTem problema de estrutura."},
+  {f:"Equação",tc:"t4",c:"1 pessoa.\n4 funções.\n\nR$200/hora perdida\nem tarefa de R$20/hora.\n\nEstrutura resolve isso."},
+  {f:"Uma Pergunta",tc:"t7",c:"Quantas horas por semana\nvocê passa fazendo coisas\nque não são a sua entrega?"},
+  {f:"Manchete",tc:"t8",c:"Demiti 3 funções\nda minha rotina.\n\nContinuei fazendo\nsó o que sou bom.\n\nO agente faz o resto."},
+]},
+{id:1,label:"Freelancer: hora vs resultado",seg:"Freelancer",original:"Freelancer vende horas. Você quer vender resultado.\nA diferença é o que você faz com o tempo que sobra.",vars:[
+  {f:"Manifesto",tc:"t1",c:"Hora vendida.\nHora usada.\nHora perdida.\n\nPara de vender hora.\nComeça a vender resultado."},
+  {f:"A vs B",tc:"t2",c:"HORA VENDIDA\nTeto de receita.\nVocê é o produto.\nPara quando você para.\n\nRESULTADO VENDIDO\nEscala possível.\nVocê é o estratégico.\nAgente continua."},
+  {f:"Equação",tc:"t4",c:"160h disponíveis por mês.\n80h faturáveis.\nR$200/h.\n\nTeto: R$16.000.\nBloqueado por estrutura.\n\nO agente não tem\nteto de horas."},
+  {f:"Uma Pergunta",tc:"t7",c:"Se você dobrar de clientes\namanhã,\no que quebra primeiro?"},
+  {f:"Diagnóstico",tc:"t3",c:"Sintoma:\nReceita que não cresce\nmesmo trabalhando mais.\n\nCausa:\nVocê é o limitador.\nCada hora = 1 entrega.\nNão tem como multiplicar."},
+  {f:"Manchete",tc:"t8",c:"Parei de vender hora.\nMinha receita subiu.\n\nNão trabalhei mais.\nEstruturei o que\no agente podia fazer."},
+]},
+{id:2,label:"Empreendedor: empresa para",seg:"Empreendedor",original:"Sua empresa para quando você para.\nIsso não é uma empresa. É um emprego com mais responsabilidade.",vars:[
+  {f:"Manifesto",tc:"t1",c:"Você é o processo.\nVocê é o contexto.\nVocê é o gargalo.\n\nEnquanto tudo for você,\nnada cresce além de você."},
+  {f:"Diagnóstico",tc:"t3",c:"Processos que só você sabe fazer.\nDecisões que passam por você.\nContexto que mora na sua cabeça.\nOperação que para quando você para.\n\nDiagnóstico:\nVocê tem um emprego.\nO mais caro que existe."},
+  {f:"A vs B",tc:"t2",c:"EMPRESA DEPENDENTE\nPara nas férias.\nMemória: sua cabeça.\nTeto: seu dia.\n\nEMPRESA ESTRUTURADA\nRoda nas férias.\nMemória: registrada.\nTeto: a estrutura."},
+  {f:"Uma Pergunta",tc:"t7",c:"Tira 15 dias de férias amanhã.\n\nO que para?"},
+  {f:"Negação + Def.",tc:"t5",c:"Empresa não é você.\nEmpresa não é sua memória.\nEmpresa não é o seu ritmo.\n\nEmpresa é processo.\nContexto registrado.\nOperação que roda\nsem depender de ninguém."},
+  {f:"Manchete",tc:"t8",c:"Tirei férias.\nA empresa continuou.\n\nNão porque contratei mais.\nPorque o agente\ncarrega o que eu carregava."},
+]},
+{id:3,label:"Empreendedor: explicou 4 vezes",seg:"Empreendedor",original:"Você explicou a estratégia 4 vezes essa semana para pessoas diferentes.\nA quinta já está marcada para segunda.",vars:[
+  {f:"Manifesto",tc:"t1",c:"Mesma estratégia.\nMesma reunião.\nMesma pergunta.\nMesmo cansaço.\n\nContexto não registrado\nnão é problema de comunicação.\nÉ problema de estrutura."},
+  {f:"Equação",tc:"t4",c:"4 reuniões de alinhamento.\n× 1h cada.\n× 5 pessoas.\n\n= 20h/semana\ngastas em informação\nque poderia estar registrada."},
+  {f:"Uma Pergunta",tc:"t7",c:"Quantas vezes você explicou\na mesma coisa essa semana?"},
+  {f:"Manchete",tc:"t8",c:"Parei de explicar estratégia.\n\nO agente carrega.\nQuem precisa,\nconsulta."},
+  {f:"Diagnóstico",tc:"t3",c:"Esta semana:\nExplicou a estratégia 4 vezes.\nRespondeu a mesma dúvida 3 vezes.\nTomou decisão que já foi tomada.\n\nIsso não é problema de equipe.\nÉ ausência de memória institucional."},
+  {f:"A vs B",tc:"t2",c:"SEM CONTEXTO REGISTRADO\n4 pessoas, 4 versões.\nDecisão se perde.\nExplica toda reunião.\n\nCOM AGENTE\n1 versão. Sempre.\nDecisão registrada.\nConsulta o agente."},
+]},
+{id:4,label:"Empreendedor: férias",seg:"Empreendedor",original:"Tira 15 dias de férias amanhã. O que para na sua empresa?\nSe a lista for longa, você é o gargalo.",vars:[
+  {f:"Manifesto",tc:"t1",c:"Férias.\nLista de coisas que param.\n\nSua lista é longa.\n\nIsso é o diagnóstico."},
+  {f:"Diagnóstico",tc:"t3",c:"Teste agora:\n15 dias fora.\n\nO que para?\n_______________\n_______________\n_______________\n\nSe a lista tem mais de 3 linhas:\nvocê é o processo."},
+  {f:"Uma Pergunta",tc:"t7",c:"Se você sumir por 15 dias,\no que quebra primeiro?"},
+  {f:"Manchete",tc:"t8",c:"Fui embora por 20 dias.\nNenhum cliente percebeu.\n\nNão porque ninguém importa.\nPorque o agente\nsegurou tudo."},
+  {f:"A vs B",tc:"t2",c:"ANTES\nFérias = risco.\nVocê desconecta.\nTudo espera.\nVolta para o caos.\n\nDEPOIS\nFérias = férias.\nAgente não desconecta.\nOperação continua.\nVolta para o controle."},
+  {f:"Equação",tc:"t4",c:"15 dias fora.\n\nCoisas que param: ___\nCoisas que o agente segura: ___\n\nA diferença entre\nos dois números\nchama estrutura."},
+]},
+{id:5,label:"Empreendedor: informação em silo",seg:"Empreendedor",original:"Quanto tempo seu time gasta procurando informação que já existe dentro da empresa?\nPergunta para quem? Pasta de quem? Versão de qual reunião?",vars:[
+  {f:"Manifesto",tc:"t1",c:"A informação existe.\nNinguém acha.\n\nExiste duplicada.\nNinguém sabe qual é a certa.\n\nIsso não é falta de dado.\nÉ falta de estrutura."},
+  {f:"Diagnóstico",tc:"t3",c:"Manda o arquivo de novo.\nQual é a versão final?\nOnde fica isso?\nCom quem falo sobre X?\n\nQuantas vezes por dia?\nMultiplica por 5 pessoas.\nMultiplica por 20 dias.\n\nEsse é o custo real do caos."},
+  {f:"Equação",tc:"t4",c:"30 minutos por dia\nprocurando o que já existe.\n× 5 pessoas\n× 20 dias úteis\n\n= 50 horas por mês\njogadas fora.\n\nMultiplica pela hora de cada um."},
+  {f:"Uma Pergunta",tc:"t7",c:"Quanto tempo por dia\nseu time passa procurando\no que já existe?"},
+  {f:"Manchete",tc:"t8",c:"Demiti o caos\nde informação.\n\nNão demiti ninguém.\n\nO agente sabe onde\nestá tudo. Sempre."},
+  {f:"A vs B",tc:"t2",c:"SEM AGENTE\nManda o arquivo de novo.\n3 versões do mesmo doc.\nNinguém sabe onde fica.\n\nCOM AGENTE\nConsulta e pronto.\n1 versão atualizada.\nMapa do workspace."},
+]},
+{id:6,label:"Empresário: onboarding",seg:"Empresário",original:"Onboarding de funcionário: 90 dias. Agente no ar: menos de 5 minutos.\nO agente chega sabendo o contexto da sua empresa desde o primeiro dia.",vars:[
+  {f:"Manifesto",tc:"t1",c:"90 dias.\nCurrículo, entrevista, teste.\nContrato, integração.\n3 meses antes do primeiro resultado.\n\n5 minutos.\nContexto configurado.\nOperando."},
+  {f:"A vs B",tc:"t2",c:"CONTRATAÇÃO\n90 dias de onboarding.\nCLT + encargos.\nFérias em dezembro.\nPede demissão.\n\nAGENTE\n5 minutos no ar.\nCusto fixo.\nDisponível sempre.\nNão sai."},
+  {f:"Equação",tc:"t4",c:"Salário × 1,7 (encargos)\n× 3 meses de onboarding\n\n= R$15.000+\nantes do primeiro resultado.\n\nAgente: R$87,95.\nNo ar hoje."},
+  {f:"Negação + Def.",tc:"t5",c:"Não é automação.\nNão é chatbot de FAQ.\nNão é robô.\n\nÉ o contexto da sua empresa\ncarregado desde o primeiro dia.\nSem curva de aprendizado.\nSem surpresa."},
+  {f:"Uma Pergunta",tc:"t7",c:"Quanto custa o tempo que\num funcionário novo leva\npara começar a gerar resultado?"},
+  {f:"Manchete",tc:"t8",c:"Não contratei.\n\nMinha capacidade\noperacional aumentou\nem 5 minutos.\n\nAgente no ar.\nContexto configurado."},
+]},
+{id:7,label:"Universal: 79% usam errado",seg:"Universal",original:"79% das empresas já usam agentes de IA. A maioria usa do jeito errado.\nSem identidade, sem memória, sem contexto. É chat com nome diferente.",vars:[
+  {f:"Manifesto",tc:"t1",c:"Todo mundo usa.\nNinguém estruturou.\n\nTodo mundo tem chat.\nNinguém tem agente.\n\nA janela ainda está aberta.\nPor pouco tempo."},
+  {f:"Diagnóstico",tc:"t3",c:"Checklist do uso errado:\nContexto repetido toda sessão.\nSem memória configurada.\nSem regras definidas.\nPrompt avulso chamado de agente.\n\nSe marcou 3 ou mais:\nvocê usa do jeito errado."},
+  {f:"Equação",tc:"t4",c:"79% das empresas: agentes de IA.\n66%: mais produtividade.\n57%: economia de custo.\n\nVocê está nos 79%\nou nos 21%\nque ainda não estruturou?"},
+  {f:"A vs B",tc:"t2",c:"CHAT SOLTO\nComeça do zero.\nVocê explica.\nSem regra.\nFerramenta.\n\nAGENTE ESTRUTURADO\nCarrega contexto.\nEle já sabe.\nCom limite definido.\nOperação."},
+  {f:"Uma Pergunta",tc:"t7",c:"Você usa IA todos os dias.\n\nSeu agente sabe\nquem você é?"},
+  {f:"Manchete",tc:"t8",c:"Todo mundo tem ChatGPT.\nNinguém tem agente.\n\nA diferença não é a ferramenta.\nÉ o método."},
+]},
+];
+
+let active = null;
+
+function renderSel(){
+  document.getElementById('sel').innerHTML = copies.map((c,i)=>`
+    <button class="sel-btn${active===i?' active':''}" data-i="${i}">
+      <span class="sel-tag">${c.seg}</span>
+      ${c.label}
+    </button>`).join('');
+}
+
+function renderVars(i){
+  const c = copies[i];
+  document.getElementById('original-box').style.display='block';
+  document.getElementById('original-text').textContent = c.original;
+  document.getElementById('grid').innerHTML = c.vars.map(v=>`
+    <div class="card">
+      <span class="ftag ${v.tc}">${v.f}</span>
+      <div class="copy-text">${v.c}</div>
+    </div>`).join('');
+}
+
+document.getElementById('sel').addEventListener('click',e=>{
+  const btn = e.target.closest('.sel-btn');
+  if(!btn) return;
+  active = parseInt(btn.dataset.i);
+  renderSel();
+  renderVars(active);
+});
+
+active = 0;
+renderSel();
+renderVars(0);
+</script>
+</body>
+</html>
